@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kassensystem für ein Café (VB.NET, Oracle)</title>
+<meta name="description" content="Desktop-Kassensystem mit Verkauf, Lagerbestand, Rechnung und Umsatzstatistik. Hier als Prototyp im Browser.">
+<style>
+:root{--bg:#fafaf7;--fg:#1d2327;--mut:#5b6670;--card:#fff;--line:#dde1e5;--acc:#1f5fbf;--acc2:#e8f0fc;--ok:#1b7f4b;--warn:#b25e00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14181c;--fg:#e8ebee;--mut:#9aa6b1;--card:#1c2228;--line:#2d363e;--acc:#6aa3ff;--acc2:#1d2a3d;--ok:#4cc38a;--warn:#f0a34a;--bad:#ff8a80}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+header.top nav{max-width:980px;margin:auto;padding:10px 16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+header.top nav b{margin-right:auto}header.top a{text-decoration:none;font-size:14px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+.hero{padding:48px 0 28px}.hero h1{font-size:clamp(26px,4.5vw,40px);line-height:1.2;margin:0 0 10px}
+.hero p.sub{font-size:18px;color:var(--mut);margin:0 0 16px;max-width:720px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.badge{background:var(--acc2);color:var(--acc);border-radius:99px;padding:3px 12px;font-size:13px}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;text-decoration:none;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+section{padding:26px 0;border-top:1px solid var(--line)}h2{font-size:24px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.card h3{margin:0 0 6px;font-size:16px}
+.note{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.proto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.proto textarea{width:100%;min-height:110px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.proto button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.proto button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre.mono{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;margin:6px 0;max-height:420px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.flow .card{flex:1;min-width:150px;text-align:center}
+ul.clean{padding-left:20px}footer{padding:28px 0 48px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.badc{color:var(--bad)}.good{color:var(--ok)}
+</style>
+<style>
+.pos{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}@media(max-width:760px){.pos{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button.on{outline:3px solid var(--acc2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:14px}
+.tile b{display:block}.tile small{color:var(--mut)}.tile.low{border-color:var(--warn)}.tile:disabled{opacity:.45;cursor:default}
+.proto table{border-collapse:collapse;width:100%;font-size:14px}.proto th,.proto td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.bars div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.bars span.b{height:16px;background:var(--acc);border-radius:3px}
+.warnc{color:var(--warn)}.inv{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;margin-top:10px}
+</style></head><body>
+<header class="top"><nav><b>Kassensystem Café</b><a href="#ueberblick">Überblick</a><a href="#prototyp">Prototyp</a><a href="#rueckblick">Rückblick</a><a href="#unterlagen">Unterlagen</a></nav></header>
+<main class="wrap">
+<div class="hero"><h1>Kassensystem für ein Café</h1>
+<p class="sub">Desktop-Anwendung mit Verkäufer-Anmeldung, Verkauf am Touchscreen, Lagerbestand, Rechnung und Umsatzstatistiken. Teamprojekt im Modul Datenbanken und Entwicklung meiner Licence in Wirtschaftsinformatik (ISG Tunis), gemeinsam mit Mohamed Najjar.</p>
+<div class="badges"><span class="badge">Hochschulprojekt 2014</span><span class="badge">VB.NET · Windows Forms</span><span class="badge">Oracle · RDLC-Berichte</span></div>
+<a class="btn" href="#prototyp">Prototyp ausprobieren</a> <a class="btn sec" href="https://github.com/TBayrem/kassensystem-cafe-vbnet">Code auf GitHub</a></div>
+<section id="ueberblick"><h2>Was das System kann</h2>
+<div class="grid"><div class="card"><h3>Anmeldung</h3>Verkäufer und Admin mit eigenen Rechten, Bildschirmtastatur für Touch-Kassen</div>
+<div class="card"><h3>Stammdaten</h3>Verkäufer und Produkte anlegen, ändern, löschen; vier Produktkategorien</div>
+<div class="card"><h3>Verkauf und Lager</h3>Produktkacheln mit Preis und Bestand, Abbuchung beim Verkauf, Warnung ab 10 Stück</div>
+<div class="card"><h3>Rechnung und Statistik</h3>Rechnung als Bericht; Umsatz je Verkäufer, Verkäufe je Monat, Gewinn je Monat und Jahr</div></div>
+<p style="margin-top:14px">Datenmodell: <span class="mono">VENDEUR</span> (Verkäufer), <span class="mono">PRODUIT</span> (Preis, Einkaufspreis, Bestand), <span class="mono">VENTE</span> (Verkauf mit Summen und Verkäufer), <span class="mono">FACTURE</span> (Rechnungspositionen).</p></section>
+<section id="prototyp"><h2>Prototyp: Kasse im Browser</h2>
+<p>Wählen Sie einen Verkäufer, tippen Sie Produkte an und schließen Sie den Verkauf ab. Bestand, Rechnung und Statistik reagieren wie im Original. Alle Daten sind erfunden und bleiben im Browser.</p>
+<div class="proto"><div class="row"><label>Verkäufer <select id="sel"></select></label><span class="mono" id="msg"></span></div>
+<div class="pos"><div><div class="tabs" id="tabs"></div><div class="tiles" id="tiles"></div></div>
+<div><table><thead><tr><th>Produkt</th><th>Menge</th><th>Preis</th><th></th></tr></thead><tbody id="cart"></tbody></table>
+<p><b>Summe Verkauf: <span id="sum">0,00</span> DT</b><br><small>Summe Einkauf: <span id="sumA">0,00</span> DT</small></p>
+<div class="row"><button id="ok" disabled>Verkauf abschließen</button><button class="sec" id="clr">Abbrechen</button></div><div id="inv"></div></div></div>
+<h3 style="margin-top:18px">Statistik</h3><div class="row"><button class="sec" data-s="v">Umsatz je Verkäufer</button><button class="sec" data-s="g">Gewinn je Kategorie</button></div><div class="bars" id="stat"></div></div>
+<div class="note">Die Browser-Version ist eine Neuimplementierung der Abläufe zur Veranschaulichung. Das Original ist eine Windows-Forms-Anwendung mit Oracle-Datenbank.</div></section>
+<section id="rueckblick"><h2>Rückblick: was ich heute anders machen würde</h2>
+<ul class="clean"><li>Passwörter nur als Hash speichern und die Anmeldung über eine gezielte Abfrage prüfen</li><li>Verkauf, Bestandsbuchung und Rechnung in einer Datenbanktransaktion schreiben</li><li>Geschäftslogik aus den Formularen in eigene, testbare Klassen auslagern</li></ul></section>
+<section id="unterlagen"><h2>Unterlagen</h2><ul class="clean"><li><a href="https://github.com/TBayrem/kassensystem-cafe-vbnet">Repository auf GitHub</a> mit Quellcode und README</li><li><a href="https://tbayrem.github.io/">Portfolio</a></li></ul></section>
+</main>
+<footer><div class="wrap">Bayrem Trabelsi · M.Sc. Wirtschaftsinformatik, Hochschule Worms · <a href="https://github.com/TBayrem">github.com/TBayrem</a><br>Alle Berechnungen laufen im Browser.</div></footer>
+<script>
+const SEIL=10,fmt=x=>x.toFixed(2).replace('.',',');
+const P=[['H01','Espresso','Hot Drinks',2.5,1.0,40],['H02','Cappuccino','Hot Drinks',3.5,1.4,25],['H03','Thé à la menthe','Hot Drinks',2.0,0.6,12],['I01','Iced Latte','Ice Drinks',4.0,1.6,18],['I02','Frappé','Ice Drinks',4.5,1.8,9],['S01','Smoothie Fraise','Smoothies',5.0,2.2,14],['S02','Smoothie Mangue','Smoothies',5.5,2.5,6],['P01','Croissant','Pastries',1.8,0.7,30],['P02','Makroud','Pastries',1.5,0.5,11]].map(([id,n,c,pv,pa,q])=>({id,n,c,pv,pa,q}));
+const V=['Admin','Sami','Leila'],sales=[];let cat='Hot Drinks',cart=[];
+const $=i=>document.getElementById(i);
+$('sel').innerHTML=V.map(v=>'<option>'+v+'</option>').join('');
+function tabs(){$('tabs').innerHTML=[...new Set(P.map(p=>p.c))].map(c=>'<button class="'+(c==cat?'on':'sec')+'" data-c="'+c+'">'+c+'</button>').join('')}
+function tiles(){$('tiles').innerHTML=P.filter(p=>p.c==cat).map(p=>{const inCart=(cart.find(x=>x.id==p.id)||{m:0}).m,left=p.q-inCart;return '<button class="tile'+(left<=SEIL?' low':'')+'" data-id="'+p.id+'"'+(left<1?' disabled':'')+'><b>'+p.n+'</b>'+fmt(p.pv)+' DT<br><small>Bestand: '+left+(left<=SEIL?' ⚠':'')+'</small></button>'}).join('')}
+function render(){tabs();tiles();$('cart').innerHTML=cart.map((x,i)=>'<tr><td>'+x.n+'</td><td>'+x.m+'</td><td>'+fmt(x.m*x.pv)+'</td><td><button class="sec" data-del="'+i+'">×</button></td></tr>').join('');
+$('sum').textContent=fmt(cart.reduce((a,x)=>a+x.m*x.pv,0));$('sumA').textContent=fmt(cart.reduce((a,x)=>a+x.m*x.pa,0));$('ok').disabled=!cart.length}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.dataset.c){cat=t.dataset.c;render()}
+if(t.dataset.id){const p=P.find(p=>p.id==t.dataset.id);let x=cart.find(x=>x.id==p.id);if(!x){x={...p,m:0};cart.push(x)}x.m++;$('inv').innerHTML='';render()}
+if(t.dataset.del!==undefined){cart.splice(+t.dataset.del,1);render()}
+if(t.dataset.s)stat(t.dataset.s)});
+$('clr').onclick=()=>{cart=[];render()};
+$('ok').onclick=()=>{const nr=sales.length+1,v=$('sel').value,d=new Date().toLocaleDateString('de-DE');
+cart.forEach(x=>{P.find(p=>p.id==x.id).q-=x.m});const tv=cart.reduce((a,x)=>a+x.m*x.pv,0),ta=cart.reduce((a,x)=>a+x.m*x.pa,0);
+sales.push({nr,v,tv,ta,pos:cart.map(x=>({c:x.c,g:x.m*(x.pv-x.pa)}))});
+const low=P.filter(p=>p.q<=SEIL).map(p=>p.n+' ('+p.q+')');
+$('inv').innerHTML='<div class="inv mono"><b>Rechnung Nr. '+nr+'</b> · '+d+' · Verkäufer: '+v+'<br>'+cart.map(x=>x.m+' × '+x.n+' = '+fmt(x.m*x.pv)+' DT').join('<br>')+'<br><b>Gesamt: '+fmt(tv)+' DT</b></div>';
+$('msg').innerHTML=low.length?'<span class="warnc">Nachbestellen: '+low.join(', ')+'</span>':'';cart=[];render();stat('v')};
+function stat(k){const m={};if(k=='v')sales.forEach(s=>m[s.v]=(m[s.v]||0)+s.tv);else sales.forEach(s=>s.pos.forEach(p=>m[p.c]=(m[p.c]||0)+p.g));
+const mx=Math.max(1,...Object.values(m));$('stat').innerHTML=Object.keys(m).length?Object.entries(m).map(([a,b])=>'<div><span style="width:110px">'+a+'</span><span class="b" style="width:'+Math.max(4,b/mx*60)+'%"></span><span class="mono">'+fmt(b)+' DT</span></div>').join(''):'<small>Noch keine Verkäufe.</small>'}
+render();stat('v');
+</script></body></html>
